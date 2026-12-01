@@ -605,6 +605,7 @@ judgement call.
 | `find_loop.py` | Loop period from a long render (start detection unreliable) |
 | `mp2k_scan.py` | Find `SoundMain` / the `SoundMainRAM` entry in a GSF |
 | `mp2k_fingerprint.py` | Hash a game's MP2K mixer code (from a rip or ROM) to see whether it's the revision `mp2k.c` was verified against |
+| `mp2k_audio_share.py` | How much of a ROM is MP2K sound data (songs, voicegroups, samples), with unreached samples listed separately |
 | `disasm_mp2k.py` | Disassemble a game's driver (keep the output out of git) |
 | `sample_stats.py` | Per-sample usage across a set (via `--sample-stats`) |
 | `sample_noise.py` | Heuristic sample-noisiness ranking (didn't find the organ) |
