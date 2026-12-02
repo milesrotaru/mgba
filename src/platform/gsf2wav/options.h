@@ -44,6 +44,7 @@ struct RenderOptions {
 	enum HiFiMode hifiMode;
 	double rampMs;
 	bool mutePsg;
+	unsigned mutePsgChannels; // bit 0 = square 1 ... bit 3 = noise
 	bool muteFifo;
 	uint32_t muteChannels;
 	double bandwidth;

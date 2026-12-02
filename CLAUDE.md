@@ -116,6 +116,12 @@ Both were clean on the test suite and multi-job batch runs.
 `tools/fetch_set.py URL [name]` fetches a set from gsf.joshw.info (needs
 py7zr). The ROMs must come from the maintainer.
 
+Set URLs (fetch only when a task needs that set):
+
+    mother3: https://gsf.joshw.info/m/Mother%203%20(2006-04-20)(Brownie%20Brown,%20HAL%20Laboratory)(Nintendo)%5bGBA%5d.7z
+
+The WL4 and MLSS URLs weren't recorded; ask the maintainer and add them here.
+
 ## How the delivered renders were made
 
 All three sets were delivered as Opus 96 kbps zips, rendered with:

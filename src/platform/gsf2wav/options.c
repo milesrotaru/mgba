@@ -121,7 +121,7 @@ static const struct OptionSpec OPTIONS[] = {
 	{ OPT_QUIET, GROUP_BATCH, 'q', "quiet", NULL, NULL, false, "only warnings and errors" },
 	{ OPT_VERBOSE, GROUP_BATCH, 'v', "verbose", NULL, NULL, false, "also print driver, timing and sample details" },
 
-	{ OPT_MUTE, GROUP_DIAGNOSTICS, 0, "mute", NULL, "LIST", true, "silence psg, pcm, or driver channels 0-11, e.g. psg,0,3" },
+	{ OPT_MUTE, GROUP_DIAGNOSTICS, 0, "mute", NULL, "LIST", true, "silence psg (or one of psg1-psg4), pcm, or driver channels 0-11, e.g. psg3,0,3" },
 	{ OPT_SOLO_SAMPLE, GROUP_DIAGNOSTICS, 0, "solo-sample", NULL, "ADDR", true,
 	  "only voices playing the sample at hex header address ADDR (mutes the PSG)" },
 	{ OPT_SAMPLE_STATS, GROUP_DIAGNOSTICS, 0, "sample-stats", NULL, NULL, true,
@@ -210,6 +210,8 @@ static bool _muteToken(const char* tok, void* user) {
 	long ch = strtol(tok, &end, 10);
 	if (strcmp(tok, "psg") == 0) {
 		r->mutePsg = true;
+	} else if (strncmp(tok, "psg", 3) == 0 && tok[3] >= '1' && tok[3] <= '4' && !tok[4]) {
+		r->mutePsgChannels |= 1u << (tok[3] - '1');
 	} else if (strcmp(tok, "fifo") == 0 || strcmp(tok, "pcm") == 0) {
 		r->muteFifo = true;
 		r->muteChannels = 0xFFFFFFFF;
@@ -380,7 +382,7 @@ static bool _apply(const struct OptionSpec* spec, const char* name, const char* 
 		break;
 	case OPT_MUTE:
 		if (!_forEachToken(value, _muteToken, r)) {
-			_fail(err, errLen, "%s: expected psg, pcm or channel numbers from 0 to %d separated by commas, got '%s'", name,
+			_fail(err, errLen, "%s: expected psg, psg1-psg4, pcm or channel numbers from 0 to %d separated by commas, got '%s'", name,
 			      MP2K_MAX_CHANNELS - 1, value);
 			return false;
 		}

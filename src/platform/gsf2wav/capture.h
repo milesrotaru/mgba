@@ -28,6 +28,7 @@ struct Capture {
 	bool fifoHold;
 	unsigned psgGrid;
 	bool mutePsg;
+	unsigned mutePsgChannels;
 	bool muteFifo;
 
 	uint64_t psgLast;

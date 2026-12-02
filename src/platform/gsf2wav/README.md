@@ -438,8 +438,8 @@ driver existed are still accepted.
       -v, --verbose             also print driver, timing and sample details
 
     Diagnostics:
-          --mute LIST           silence psg, pcm, or driver channels 0-11, e.g.
-                                psg,0,3
+          --mute LIST           silence psg (or one of psg1-psg4), pcm, or driver
+                                channels 0-11, e.g. psg3,0,3
           --solo-sample ADDR    only voices playing the sample at hex header
                                 address ADDR (mutes the PSG)
           --sample-stats        print which samples played: notes, seconds, mean

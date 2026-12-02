@@ -43,7 +43,21 @@ void CaptureSync(struct Capture* cap, struct GBAAudio* audio, int32_t timestamp)
 		GBAudioRun(&audio->psg, timestamp - (int32_t) (now - t), 0xF);
 		int16_t l = 0;
 		int16_t r = 0;
-		GBAudioSamplePSG(&audio->psg, &l, &r);
+		if (cap->mutePsgChannels) {
+			// Leave the channels running and only drop them from the sum
+			bool saved[4];
+			int i;
+			for (i = 0; i < 4; ++i) {
+				saved[i] = audio->psg.forceDisableCh[i];
+				audio->psg.forceDisableCh[i] = saved[i] || (cap->mutePsgChannels & (1u << i));
+			}
+			GBAudioSamplePSG(&audio->psg, &l, &r);
+			for (i = 0; i < 4; ++i) {
+				audio->psg.forceDisableCh[i] = saved[i];
+			}
+		} else {
+			GBAudioSamplePSG(&audio->psg, &l, &r);
+		}
 		double scale = cap->mutePsg ? 0 : 1.0 / (1 << (4 - audio->volume)) / DAC_SCALE;
 		double sl = l * scale;
 		double sr = r * scale;
@@ -154,6 +168,7 @@ void CaptureInit(struct Capture* cap, struct GBAAudio* audio, struct BLMixer* mi
 	cap->fifoHold = opts->fifoHold;
 	cap->psgGrid = opts->psgGrid;
 	cap->mutePsg = opts->mutePsg;
+	cap->mutePsgChannels = opts->mutePsgChannels;
 	cap->muteFifo = opts->muteFifo;
 	cap->hifi = hifi;
 	cap->psgLast = mTimingGlobalTime(timing);
