@@ -40,12 +40,12 @@ void CaptureSync(struct Capture* cap, struct GBAAudio* audio, int32_t timestamp)
 	// interval in which no register changed. This observer is called before
 	// every such change, so walking the grid here sees every level the PSG
 	// actually produced, to within one grid step.
-	// Which channels to leave out is read once per call: the observer runs
-	// before every register write, so ownership can't change in between
-	unsigned muted = cap->mutePsgChannels;
-	if (cap->echo && cap->psgLast + cap->psgGrid <= now) {
-		muted |= PSGEchoMutedChannels(cap->echo, now);
-	}
+	// Echo muting: the PSG being flushed now was produced before the register
+	// write this call precedes, so it uses the decision made at the previous
+	// call. The driver's state read now already describes what the write is
+	// about to start (its sequencer runs before it writes the registers), so
+	// it decides the next interval.
+	unsigned muted = cap->mutePsgChannels | cap->echoMuted;
 	uint64_t t;
 	for (t = cap->psgLast + cap->psgGrid; t <= now; t += cap->psgGrid) {
 		GBAudioRun(&audio->psg, timestamp - (int32_t) (now - t), 0xF);
@@ -77,6 +77,9 @@ void CaptureSync(struct Capture* cap, struct GBAAudio* audio, int32_t timestamp)
 			cap->psgR = sr;
 		}
 		cap->psgLast = t;
+	}
+	if (cap->echo) {
+		cap->echoMuted = PSGEchoMutedChannels(cap->echo, now);
 	}
 
 	if (cap->fifoHold) {

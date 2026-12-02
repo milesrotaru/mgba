@@ -45,6 +45,9 @@ struct PSGEcho {
 	uint32_t base[PSG_ECHO_MAX_PLAYERS];
 	unsigned count[PSG_ECHO_MAX_PLAYERS];
 	uint16_t echoes[PSG_ECHO_MAX_PLAYERS];
+	// A channel stays muted until a non-echo track claims it: released notes
+	// are unlinked from their track while they still sound
+	unsigned muted;
 	// Called once per newly analysed song that has echoes
 	void (*report)(void* user, uint32_t header, uint16_t echoTracks);
 	void* user;

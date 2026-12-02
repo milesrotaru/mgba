@@ -32,6 +32,7 @@ struct Capture {
 	bool mutePsg;
 	unsigned mutePsgChannels;
 	struct PSGEcho* echo; // optional: PSG channels playing echo tracks are left out
+	unsigned echoMuted; // decided at the previous sync, applies until this one
 	bool muteFifo;
 
 	uint64_t psgLast;

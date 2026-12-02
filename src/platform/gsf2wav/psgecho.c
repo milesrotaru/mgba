@@ -403,20 +403,26 @@ unsigned PSGEchoMutedChannels(struct PSGEcho* echo, uint64_t now) {
 	unsigned ch, p;
 	for (ch = 0; ch < 4; ++ch) {
 		uint32_t c = echo->cgb + CHANNEL_SIZE * ch;
-		if (!_u8(cpu, c)) {
-			continue;
-		}
-		uint32_t track = _u32(cpu, c + CHANNEL_TRACK);
-		for (p = 0; p < echo->players; ++p) {
+		// A released note is unlinked from its track (track pointer 0) but
+		// keeps sounding, and a freed channel may still be being silenced, so
+		// both keep their last decision until a track claims the channel
+		bool owned = false;
+		uint32_t track = _u8(cpu, c) ? _u32(cpu, c + CHANNEL_TRACK) : 0;
+		for (p = 0; p < echo->players && track; ++p) {
 			uint32_t base = echo->base[p];
 			if (track < base || track >= base + echo->count[p] * TRACK_SIZE || (track - base) % TRACK_SIZE) {
 				continue;
 			}
+			owned = true;
 			unsigned index = (track - base) / TRACK_SIZE;
 			if (index < MAX_TRACKS && (echo->echoes[p] & (1u << index))) {
 				muted |= 1u << ch;
 			}
 		}
+		if (!owned) {
+			muted |= echo->muted & (1u << ch);
+		}
 	}
+	echo->muted = muted;
 	return muted;
 }
