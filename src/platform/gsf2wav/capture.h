@@ -21,6 +21,8 @@
 // levels as they change, and each DirectSound sample with the exact CPU cycle
 // it latched at. When a driver is being re-rendered, its FIFO samples go to
 // the renderer (to find its timing) instead of into the output.
+struct PSGEcho;
+
 struct Capture {
 	struct GBAAudioObserver d;
 	struct BLMixer* mixer;
@@ -29,6 +31,7 @@ struct Capture {
 	unsigned psgGrid;
 	bool mutePsg;
 	unsigned mutePsgChannels;
+	struct PSGEcho* echo; // optional: PSG channels playing echo tracks are left out
 	bool muteFifo;
 
 	uint64_t psgLast;

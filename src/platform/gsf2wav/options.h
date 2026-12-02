@@ -38,6 +38,7 @@ struct RenderOptions {
 	double gainDb;
 	bool useVolumeTag;
 	bool fifoHold;
+	bool stripPsgEcho;
 	unsigned psgGrid;
 	bool verify;
 	bool hifi;

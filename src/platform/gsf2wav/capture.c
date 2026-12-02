@@ -5,6 +5,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 #include "capture.h"
 
+#include "psgecho.h"
+
 #include <mgba/core/timing.h>
 #include <mgba/internal/gba/gba.h>
 
@@ -38,18 +40,24 @@ void CaptureSync(struct Capture* cap, struct GBAAudio* audio, int32_t timestamp)
 	// interval in which no register changed. This observer is called before
 	// every such change, so walking the grid here sees every level the PSG
 	// actually produced, to within one grid step.
+	// Which channels to leave out is read once per call: the observer runs
+	// before every register write, so ownership can't change in between
+	unsigned muted = cap->mutePsgChannels;
+	if (cap->echo && cap->psgLast + cap->psgGrid <= now) {
+		muted |= PSGEchoMutedChannels(cap->echo, now);
+	}
 	uint64_t t;
 	for (t = cap->psgLast + cap->psgGrid; t <= now; t += cap->psgGrid) {
 		GBAudioRun(&audio->psg, timestamp - (int32_t) (now - t), 0xF);
 		int16_t l = 0;
 		int16_t r = 0;
-		if (cap->mutePsgChannels) {
+		if (muted) {
 			// Leave the channels running and only drop them from the sum
 			bool saved[4];
 			int i;
 			for (i = 0; i < 4; ++i) {
 				saved[i] = audio->psg.forceDisableCh[i];
-				audio->psg.forceDisableCh[i] = saved[i] || (cap->mutePsgChannels & (1u << i));
+				audio->psg.forceDisableCh[i] = saved[i] || (muted & (1u << i));
 			}
 			GBAudioSamplePSG(&audio->psg, &l, &r);
 			for (i = 0; i < 4; ++i) {

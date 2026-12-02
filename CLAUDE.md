@@ -53,6 +53,7 @@ builds), root `README.md` (fork notice), `.gitignore`.
 | `overrides.c/.h` | Per-track option files: `KEY options...`, key = full stem (quoted) or first word; validated at load |
 | `render.c/.h` | `RenderTrack()`: one track end to end, thread-safe, cleans up on every path |
 | `capture.c/.h` | Audio observer: PSG on an 8-cycle grid (BLEP), DirectSound points (sinc) or hold |
+| `psgecho.c/.h` | `--strip-psg-echo`: finds PSG echo tracks from the sequence data, mutes their channels |
 | `hooks.c/.h` | Code hooks that catch each driver mid-frame, for the renderer and `--verify` |
 | `hifi.c/.h` | Driver-neutral re-renderer (`struct HiFiDriver` backend), timing lock, mix modes, hole filling; also the MP2K backend |
 | `mp2k.c/.h` | Bit-exact C port of Mother 3's `SoundMainRAM` (SDK 3.0 revision) |
@@ -168,6 +169,15 @@ complete Superstar Saga pack with `--sample-rom`.
   `--version` before trusting a test run.
 - **Outputs are written as `NAME.wav.part`** and renamed on success, so
   `--skip-existing` is safe to resume with.
+- **`GBAView32` aligns the address** like the hardware. Pointers inside MP2K
+  sequence data (GOTO/PATT/REPT targets) are unaligned: read them bytewise.
+- **Mother 3 links 10 music players**, and the BGM player is the 10th in
+  the chain from `SoundInfo`'s player head (offset 0x24). Each has 10 track
+  slots, so a song header's 11th track (119 Chapter 4) is never played, and
+  the rip has zeros there.
+- `--strip-psg-echo` was cross-checked against a Python prototype on all 276
+  Mother 3 tracks (38 with echoes, agreeing on all but 119's unplayed
+  track). The prototype isn't committed; the C is the reference now.
 - Monitor/background tasks running `tail -F` never exit on their own; stop
   them when done.
 

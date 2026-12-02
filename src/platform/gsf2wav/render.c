@@ -14,6 +14,7 @@
 #include "msglog.h"
 #include "platform.h"
 #include "psf.h"
+#include "psgecho.h"
 #include "wav.h"
 
 #include <mgba/core/config.h>
@@ -32,6 +33,19 @@
 // Loads the full ROM a rip was made from, for its sample data. Everything the
 // rip kept must match it, apart from a few bytes a ripper patches (its
 // driver hooks); anything else means a different game or revision.
+static void _reportEcho(void* user, uint32_t header, uint16_t tracks) {
+	UNUSED(user);
+	char list[64] = "";
+	size_t len = 0;
+	int t;
+	for (t = 0; t < 16; ++t) {
+		if (tracks & (1u << t)) {
+			len += snprintf(list + len, sizeof(list) - len, "%s%d", len ? ", " : "", t);
+		}
+	}
+	MsgWrite(MSG_DETAIL, "PSG echo: song %08X, leaving out tracks %s", header, list);
+}
+
 static bool _loadSampleRom(const char* path, const struct GSFImage* image, uint8_t** data, size_t* size) {
 	FILE* f = PlatFOpen(path, "rb");
 	if (!f) {
@@ -98,6 +112,7 @@ bool RenderTrack(const struct RenderOptions* opts, const char* input, const char
 	bool haveMP2K = false;
 	bool haveAD = false;
 	struct Capture capture;
+	struct PSGEcho psgEcho;
 	struct WavWriter wav;
 	bool wavOpen = false;
 	double* buf = NULL;
@@ -229,6 +244,13 @@ bool RenderTrack(const struct RenderOptions* opts, const char* input, const char
 	}
 
 	CaptureInit(&capture, &gba->audio, &mixer, &gba->timing, opts, activeHifi);
+	if (opts->stripPsgEcho && hookAddress) {
+		PSGEchoInit(&psgEcho, gba->cpu);
+		psgEcho.report = _reportEcho;
+		capture.echo = &psgEcho;
+	} else if (opts->stripPsgEcho) {
+		MsgWrite(MSG_WARN, "--strip-psg-echo only works with MP2K; no MP2K driver found");
+	}
 
 	if (!WavOpen(&wav, output, opts->format, opts->rate)) {
 		MsgWrite(MSG_ERROR, "Could not open %s for writing: %s", output, strerror(errno));
