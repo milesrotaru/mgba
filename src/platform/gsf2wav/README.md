@@ -129,7 +129,7 @@ for upstream.
 | `alphadream.c` | The same for AlphaDream's driver | Superstar Saga |
 | `render.c` | Renders one track: loads it, runs the core, collects the audio, writes the WAV; every error path cleans up | One function a batch can call from several threads |
 | `capture.c` | Receives the PSG and DirectSound levels from the core as they change | Bypasses the core's own sampling grid and resampler |
-| `psgecho.c` | Finds MP2K tracks that only echo another track on the PSG, for `--strip-psg-echo` | |
+| `psgecho.c` | Finds MP2K tracks that only echo another track on the PSG, for the experimental `--strip-psg-echo` | |
 | `hooks.c` | Code hooks that catch each sound driver mid-frame, for the renderer and for `--verify` | |
 | `options.c`, `overrides.c` | The option table (help text is generated from it), strict value checking, and the per-track overrides file | |
 | `wav.c` | Streaming WAV writer: float, or 24/16-bit with dither | |
@@ -416,8 +416,9 @@ driver existed are still accepted.
           --fifo-hold           play DirectSound as the hardware's sample-and-hold
                                 instead of
                                 sinc-interpolating it
-          --strip-psg-echo      MP2K: leave out PSG tracks that only echo another
-                                track (fake reverb), found from the song data
+          --strip-psg-echo      experimental, MP2K: leave out PSG tracks that only
+                                echo another track (fake reverb), found from the
+                                song data
           --psg-grid CYCLES     PSG sampling grid in CPU cycles (default 8,
                                 already exact)
           --bios FILE           use a real GBA BIOS instead of mGBA's built-in one
@@ -515,27 +516,36 @@ Things I know are wrong or unfinished, and things I don't know:
   - This is also what I'd wrongly blamed on the waveform for Mother 3's 006
     organ. `--linear-samples` is still there for taste: low-pitched voices
     still differ audibly between modes.
-- **`--strip-psg-echo` is a heuristic, and an opinion.** Many MP2K songs fake
-  reverb with a quiet, delayed copy of a part on the square-wave channels.
-  With muddy sample playback that copy added brightness; with clean
-  re-rendered samples it can sound odd, so this option leaves it out. It
-  reads the song data, not the audio: a track is an echo when at least 60%
-  of its PSG notes repeat another track's notes (same key, or one or two
-  octaves away) 2 to 96 ticks later, give or take a tick. Copies within a
-  tick are layers that thicken the part they double, and are kept: in
-  Monkey's Love Song (Mother 3, 104) the wave-channel layer is a real part
-  of the lead's level, and the lead sounded too quiet without it. When the
-  copied part is itself PSG, the copy must also be quieter, otherwise it's
-  a canon or a doubled line (002 and 229 have those). `-v` lists the tracks
-  it leaves out.
-  - Mother 3: echoes found in 38 of 276 tracks, the same tracks a separate
-    Python prototype of the rules found, except one track the game never
-    plays (119 has an 11th track; the game's music player has 10 slots).
-  - I've only listened carefully to Monkey's Love Song, where the result is
-    bit-identical to muting the two echo channels by hand. A part that only
-    copies another part with a delay but was meant to be heard (a deliberate
-    canon on a PSG voice against a sample voice) would be removed too; I
-    haven't found one yet, but I haven't listened to all 38.
+- **`--strip-psg-echo` is an experiment, and I'm not sure it works.** Many
+  MP2K songs fake reverb with a quiet, delayed copy of a part on the
+  square-wave channels. My guess was that the copy added brightness to muddy
+  sample playback and sounds odd next to clean re-rendered samples, so this
+  option leaves it out. I'm no longer convinced that removing it makes songs
+  sound better, or that a program can decide when it should. It's kept for
+  anyone who wants to try it on a track they've listened to (an overrides
+  file can turn it on per track), not as a recommendation.
+  - What it does: it reads the song data, not the audio. A track is an echo
+    when at least 60% of its PSG notes repeat another track's notes (same
+    key, or one or two octaves away) 2 to 96 ticks later, give or take a
+    tick. Copies within a tick are layers that thicken the part they double,
+    and are kept: in Monkey's Love Song (Mother 3, 104) the wave-channel
+    layer is a real part of the lead's level, and the lead sounded too quiet
+    without it. When the copied part is itself PSG, the copy must also be
+    quieter, otherwise it's a canon or a doubled line (002 and 229 have
+    those). `-v` lists the tracks it leaves out.
+  - Finding the echo structure seems reliable: on Mother 3 it finds echoes
+    in 38 of 276 tracks, the same tracks a separate Python prototype found,
+    except one the game never plays (119 has an 11th track; the game's music
+    player has 10 slots). Whether a found echo *should* go is the part I
+    can't automate. In Monkey's Love Song the echo is about 13 dB under the
+    rest of the mix and stripping it sounded reasonable to me. In Bon Voyage,
+    Amigo (146) the same structure sits only about 5 dB under the mix and
+    sounds like a featured part, so stripping it is probably wrong. A
+    loudness threshold might separate those two, but two examples aren't
+    enough to set one, and I haven't listened to the other 36 or compared
+    any of them blind.
+  - The echoes are part of what was composed and heard on hardware. The idea
+    that they only made sense with muddy playback is a guess.
   - Untried on any other game.
 - **Tracks can clip.** Float output keeps overs (Mother 3's unused Giygas
   battle track peaks at +2.2 dBFS). Lossy encoding also overshoots: Opus pushed

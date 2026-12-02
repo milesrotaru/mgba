@@ -106,7 +106,7 @@ static const struct OptionSpec OPTIONS[] = {
 	{ OPT_FIFO_HOLD, GROUP_SOUND, 0, "fifo-hold", NULL, NULL, true,
 	  "play DirectSound as the hardware's sample-and-hold instead of\nsinc-interpolating it" },
 	{ OPT_STRIP_PSG_ECHO, GROUP_SOUND, 0, "strip-psg-echo", NULL, NULL, true,
-	  "MP2K: leave out PSG tracks that only echo another track (fake reverb), found from the song data" },
+	  "experimental, MP2K: leave out PSG tracks that only echo another track (fake reverb), found from the song data" },
 	{ OPT_PSG_GRID, GROUP_SOUND, 0, "psg-grid", NULL, "CYCLES", true, "PSG sampling grid in CPU cycles (default 8, already exact)" },
 	{ OPT_BIOS, GROUP_SOUND, 0, "bios", NULL, "FILE", true, "use a real GBA BIOS instead of mGBA's built-in one" },
 

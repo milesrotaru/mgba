@@ -53,7 +53,7 @@ builds), root `README.md` (fork notice), `.gitignore`.
 | `overrides.c/.h` | Per-track option files: `KEY options...`, key = full stem (quoted) or first word; validated at load |
 | `render.c/.h` | `RenderTrack()`: one track end to end, thread-safe, cleans up on every path |
 | `capture.c/.h` | Audio observer: PSG on an 8-cycle grid (BLEP), DirectSound points (sinc) or hold |
-| `psgecho.c/.h` | `--strip-psg-echo`: finds PSG echo tracks from the sequence data, mutes their channels |
+| `psgecho.c/.h` | `--strip-psg-echo` (experimental, see Open items): finds PSG echo tracks from the sequence data, mutes their channels |
 | `hooks.c/.h` | Code hooks that catch each driver mid-frame, for the renderer and `--verify` |
 | `hifi.c/.h` | Driver-neutral re-renderer (`struct HiFiDriver` backend), timing lock, mix modes, hole filling; also the MP2K backend |
 | `mp2k.c/.h` | Bit-exact C port of Mother 3's `SoundMainRAM` (SDK 3.0 revision) |
@@ -231,3 +231,11 @@ Checked 2026-10; nothing from them is committed (licenses unclear).
 - Later MP2K mixer revisions (compressed/reversed samples) are unported.
 - Live playback in the libretro core: assessed in the README, not started.
 - Test on real Windows; code signing.
+- `--strip-psg-echo` is an uncertain experiment, kept but not recommended.
+  Detection is reliable; whether stripping sounds better isn't. 146 Bon
+  Voyage, Amigo is probably a false positive (echo only ~5 dB under the mix
+  vs ~13 dB in 104). Don't add a loudness gate or make it a default without
+  the maintainer's listening; a blind A/B on a handful of the 38 tracks was
+  offered and not taken up.
+- Real-hardware PSG: the maintainer has heard emulators' PSG isn't exact.
+  Untested; would need line-out recordings of a test ROM's PSG patterns.
